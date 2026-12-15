@@ -1,0 +1,9 @@
+{
+  "template": "minimal",
+  "name": "Maya Okafor",
+  "title": "Founder, Northlight Studio",
+  "position": "bottom-left",
+  "theme": { "accent": "#FF8A3D" },
+  "in": 1.0, "hold": 3, "out": 0.8,
+  "background": "studio"
+}

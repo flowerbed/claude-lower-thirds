@@ -1,0 +1,11 @@
+{
+  "name": "claude-lower-thirds",
+  "owner": { "name": "AI Samson" },
+  "plugins": [
+    {
+      "name": "lower-thirds",
+      "source": "./",
+      "description": "Animated lower thirds, name tags, social handles and topic titles as transparent video overlays."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "template": "minimal",
+  "name": "Chapter 2: The Prototype",
+  "title": "Building in public",
+  "position": "top-right",
+  "theme": { "accent": "#7CF2D2" },
+  "in": 1.0, "hold": 2.5, "out": 0.8,
+  "background": "forest"
+}

@@ -1,0 +1,8 @@
+{
+  "template": "social",
+  "platform": "instagram",
+  "handle": "@maya.makes",
+  "position": "top-left",
+  "in": 1.1, "hold": 3, "out": 0.8,
+  "alpha": true
+}

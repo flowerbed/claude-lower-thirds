@@ -1,0 +1,10 @@
+{
+  "template": "social",
+  "platform": "youtube",
+  "handle": "@northlightstudio",
+  "title": "New videos every Tuesday",
+  "cta": "Subscribe",
+  "position": "bottom-right",
+  "in": 1.2, "hold": 3, "out": 0.8,
+  "background": "ocean"
+}

@@ -1,0 +1,112 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg: #000; --accent: #7CF2D2; --accent2: #6E8BFF; --text: #ffffff; --subtext: rgba(255,255,255,0.72);
+          --panel: rgba(22,26,38,0.38); --radius: 30px;
+          --font: Inter, "SF Pro Display", -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: var(--bg); }
+  #lt { z-index: 2; font-family: var(--font); color: var(--text); display: flex; align-items: center; gap: 26px;
+        padding: 20px 48px 20px 20px; }
+  #lt.side-right { flex-direction: row-reverse; padding: 20px 20px 20px 48px; text-align: right; }
+  #lt.noavatar { padding: 24px 48px; }
+  .card { position: absolute; inset: 0; border-radius: var(--radius); overflow: hidden;
+          background: linear-gradient(135deg, rgba(255,255,255,0.20), rgba(255,255,255,0.04) 60%), var(--panel);
+          backdrop-filter: blur(28px) saturate(1.7); -webkit-backdrop-filter: blur(28px) saturate(1.7);
+          box-shadow: 0 24px 70px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.40), inset 0 0 0 1px rgba(255,255,255,0.16); }
+  .sheen { position: absolute; top: -50%; bottom: -50%; width: 38%; left: 0;
+           background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.22), rgba(255,255,255,0));
+           transform: skewX(-20deg); }
+  .avatar { position: relative; width: 104px; height: 104px; border-radius: 50%; flex: none; padding: 4px; box-sizing: border-box;
+            background: conic-gradient(from 200deg, var(--accent), var(--accent2), var(--accent));
+            box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+  .avatar .in { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #1c2130;
+                display: flex; align-items: center; justify-content: center; border: 3px solid rgba(15,18,28,0.9); box-sizing: border-box; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .initials { font-size: 38px; font-weight: 700; letter-spacing: 0.02em;
+              background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; color: transparent; }
+  .text { position: relative; display: flex; flex-direction: column; gap: 8px; }
+  .side-right .text { align-items: flex-end; }
+  .name { font-size: 46px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.05; white-space: nowrap; }
+  .title { font-size: 23px; font-weight: 500; color: var(--subtext); white-space: nowrap; display: flex; align-items: center; gap: 12px; }
+  .side-right .title { flex-direction: row-reverse; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); flex: none; }
+  .title.empty { display: none; }
+</style>
+<script src="mg.js"></script>
+<script src="lt.js"></script>
+</head>
+<body>
+<div id="lt">
+  <div class="card" id="card"><div class="sheen" id="sheen"></div></div>
+  <div class="avatar" id="av"><div class="in" id="avin"></div></div>
+  <div class="text">
+    <div class="name" id="name"></div>
+    <div class="title" id="title"><span class="dot"></span><span id="tt"></span></div>
+  </div>
+</div>
+<script>
+  const sp = LT.sp;
+  if (sp.alpha && !(sp.theme && sp.theme.panel)) sp.theme = Object.assign({}, sp.theme, { panel: 'rgba(18,22,34,0.62)' });
+  mg.applyTheme({ accent: '#7CF2D2', accent2: '#6E8BFF', text: '#ffffff', subtext: 'rgba(255,255,255,0.72)' });
+  if (sp.alpha && sp.theme.panel) document.documentElement.style.setProperty('--panel', sp.theme.panel);
+  const $ = id => document.getElementById(id);
+  const root = $('lt'), card = $('card'), sheen = $('sheen'), av = $('av'), nameEl = $('name'), titleEl = $('title');
+  nameEl.textContent = sp.name || '';
+  $('tt').textContent = sp.title || '';
+  if (!sp.title) titleEl.classList.add('empty');
+  const showAvatar = sp.avatar !== false;
+  if (!showAvatar) { av.remove(); root.classList.add('noavatar'); }
+  LT.place(root);
+  const right = LT.side === 'right';
+
+  const imgReady = showAvatar ? LT.loadImg(sp.image).then(im => {
+    if (im) { const i = document.createElement('img'); i.src = im.src; $('avin').appendChild(i); }
+    else {
+      const ini = (sp.initials || String(sp.name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2)).toUpperCase();
+      $('avin').innerHTML = `<span class="initials">${LT.esc(ini)}</span>`;
+    }
+  }) : Promise.resolve();
+
+  let W0 = 0, A0 = 0;
+  const layout = () => { W0 = root.offsetWidth; A0 = showAvatar ? 20 + 104 + 20 : 0; };
+
+  window.MG = {
+    ready: Promise.all([LT.ready, imgReady]).then(() => document.fonts.ready).then(layout),
+    duration: LT.duration,
+    seek(t) {
+      LT.drawBg(t);
+      const I = (a, b, e) => LT.I(t, a, b, e), O = (a, b, e) => LT.O(t, a, b, e);
+      // avatar pops in with a little overshoot, leaves last
+      if (showAvatar) {
+        const a = I(0, 0.55, 'outBack'), ao = O(0.6, 1, 'inCubic');
+        const s = (0.35 + 0.65 * a) * (1 - 0.4 * ao);
+        av.style.transform = `scale(${s}) rotate(${(1 - a) * -35 + ao * 25}deg)`;
+        av.style.opacity = Math.min(1, I(0, 0.25, 'linear')) * (1 - ao);
+      }
+      // frosted card unfurls out from behind the avatar
+      const c = I(0.18, 0.85, 'outExpo'), co = O(0.2, 0.8, 'inOutCubic');
+      const open = c * (1 - co);
+      const hidden = (W0 - A0) * (1 - open);
+      card.style.clipPath = open > 0.999 ? 'none' : right ? `inset(0 0 0 ${hidden}px round var(--radius))` : `inset(0 ${hidden}px 0 0 round var(--radius))`;
+      card.style.opacity = Math.min(1, I(0.1, 0.35, 'linear')) * (1 - O(0.7, 0.85, 'linear'));
+      // light sweep across the glass once it lands
+      const sw = I(0.55, 1.5, 'inOutCubic');
+      sheen.style.left = (-45 + 160 * sw) + '%';
+      sheen.style.opacity = sw > 0 && sw < 1 ? 1 : 0;
+      // text: slide + blur-to-sharp, staggered
+      const dir = right ? 1 : -1;
+      const n = I(0.35, 0.9, 'outCubic'), no = O(0.05, 0.45, 'inCubic');
+      nameEl.style.transform = `translateX(${dir * (1 - n) * 34 + dir * no * 20}px)`;
+      nameEl.style.opacity = n * (1 - no);
+      nameEl.style.filter = `blur(${(1 - n) * 10 + no * 6}px)`;
+      const ti = I(0.48, 1, 'outCubic'), to = O(0, 0.4, 'inCubic');
+      titleEl.style.transform = `translateX(${dir * (1 - ti) * 34 + dir * to * 20}px)`;
+      titleEl.style.opacity = ti * (1 - to);
+      titleEl.style.filter = `blur(${(1 - ti) * 8 + to * 6}px)`;
+    },
+  };
+</script>
+</body>
+</html>

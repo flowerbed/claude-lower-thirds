@@ -1,0 +1,8 @@
+{
+  "name": "lower-thirds",
+  "version": "1.0.0",
+  "description": "Broadcast-quality animated lower thirds, name tags, social handle call-outs and topic titles, rendered as transparent overlays (ProRes 4444 alpha) or mp4/gif.",
+  "author": { "name": "AI Samson" },
+  "license": "MIT",
+  "keywords": ["lower-thirds", "motion-graphics", "overlay", "name-tag", "social-handle", "video", "alpha", "prores", "playwright", "ffmpeg"]
+}

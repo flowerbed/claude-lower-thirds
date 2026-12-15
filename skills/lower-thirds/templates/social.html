@@ -1,0 +1,133 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg: #000; --accent: #FF0033; --text: #ffffff; --subtext: rgba(255,255,255,0.66); --panel: rgba(14,14,20,0.78);
+          --font: Inter, "SF Pro Display", -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: var(--bg); }
+  #lt { z-index: 2; font-family: var(--font); color: var(--text); display: flex; align-items: center; gap: 24px;
+        padding: 12px 40px 12px 12px; }
+  #lt.side-right { flex-direction: row-reverse; padding: 12px 12px 12px 40px; text-align: right; }
+  .pill { position: absolute; inset: 0; border-radius: 36px; background: var(--panel);
+          box-shadow: 0 18px 50px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.10), inset 0 1px 0 rgba(255,255,255,0.14);
+          backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+  .badge { position: relative; width: 96px; height: 96px; border-radius: 26px; flex: none; display: flex; align-items: center;
+           justify-content: center; background: var(--brand); box-shadow: 0 10px 26px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.25), inset 0 0 0 1.5px rgba(255,255,255,0.12); }
+  .badge svg { width: 58px; height: 58px; overflow: visible; }
+  .ring { position: absolute; inset: 0; border-radius: 26px; border: 3px solid var(--brandSolid); }
+  .text { position: relative; display: flex; flex-direction: column; gap: 6px; }
+  .side-right .text { align-items: flex-end; }
+  .label { font-size: 21px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--subtext); white-space: nowrap; }
+  .handle { font-size: 50px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; white-space: nowrap; display: flex; align-items: center; }
+  .caret { display: inline-block; width: 4px; height: 0.92em; margin-left: 4px; background: var(--brandSolid); border-radius: 2px; }
+  .ghost { visibility: hidden; position: absolute; }
+  .cta { position: relative; flex: none; font-size: 21px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+         padding: 14px 24px; border-radius: 999px; background: var(--brandSolid); color: #fff; overflow: hidden;
+         box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+  .cta .shine { position: absolute; top: -20%; bottom: -20%; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent); transform: skewX(-20deg); }
+</style>
+<script src="mg.js"></script>
+<script src="lt.js"></script>
+</head>
+<body>
+<div id="lt">
+  <div class="pill" id="pill"></div>
+  <div class="badge" id="badge"><div class="ring" id="ring"></div></div>
+  <div class="text" id="text">
+    <div class="label" id="label"></div>
+    <div class="handle"><span id="typed"></span><span class="caret" id="caret"></span></div>
+  </div>
+</div>
+<script>
+  // Platform glyphs are simple original drawings (no fetched brand assets). viewBox 0 0 48 48, drawn in white.
+  const P = {
+    youtube: { name: 'YouTube', bg: '#FF0033', solid: '#FF0033',
+      svg: '<rect x="5" y="11" width="38" height="26" rx="9" fill="#fff"/><path d="M20.5 17.5v13l11-6.5z" fill="#FF0033"/>' },
+    x: { name: 'X', bg: '#0b0b0d', solid: '#3a3a44',
+      svg: '<path d="M10 9h8.5l20 30H30z" fill="#fff"/><path d="M35.5 9h3.6L13.2 39H9.6z" fill="#fff"/>' },
+    instagram: { name: 'Instagram', bg: 'linear-gradient(45deg,#FEC053 0%,#F2203E 45%,#B729A8 75%,#5342D6 100%)', solid: '#E1306C',
+      svg: '<rect x="8.5" y="8.5" width="31" height="31" rx="9.5" fill="none" stroke="#fff" stroke-width="3.6"/><circle cx="24" cy="24" r="7.4" fill="none" stroke="#fff" stroke-width="3.6"/><circle cx="33.2" cy="14.8" r="2.3" fill="#fff"/>' },
+    tiktok: { name: 'TikTok', bg: '#0b0b0d', solid: '#FE2C55',
+      svg: ['#25F4EE', '#FE2C55', '#fff'].map((c, i) => `<g transform="translate(${[-1.6, 1.6, 0][i]} ${[-1.2, 1.2, 0][i]})"><circle cx="19" cy="31" r="6.6" fill="none" stroke="${c}" stroke-width="4.4"/><path d="M25.6 31V8.5c1 4.6 4.6 8 9.6 8.6" fill="none" stroke="${c}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g>`).join('') },
+    linkedin: { name: 'LinkedIn', bg: '#0A66C2', solid: '#0A66C2',
+      svg: '<rect x="10" y="19.5" width="5.6" height="18" rx="1" fill="#fff"/><circle cx="12.8" cy="12.6" r="3.4" fill="#fff"/><path d="M20.6 19.5h5.4v2.6c1.3-2 3.5-3.1 6-3.1 4.5 0 6.9 2.9 6.9 8.1v10.4h-5.6v-9.6c0-2.6-1-4-3.1-4-2.4 0-4 1.7-4 4.6v9H20.6z" fill="#fff"/>' },
+    website: { name: 'the web', bg: 'var(--accent)', solid: 'var(--accent)',
+      svg: '<circle cx="24" cy="24" r="15" fill="none" stroke="#fff" stroke-width="3.4"/><ellipse cx="24" cy="24" rx="6.5" ry="15" fill="none" stroke="#fff" stroke-width="3"/><path d="M9.5 19h29M9.5 29h29" stroke="#fff" stroke-width="3"/>' },
+  };
+  P.twitter = P.x;
+  const sp = LT.sp;
+  const plat = P[String(sp.platform || 'youtube').toLowerCase()] || P.website;
+  mg.applyTheme({ accent: '#7C5CFF', text: '#ffffff', subtext: 'rgba(255,255,255,0.66)', panel: 'rgba(14,14,20,0.78)' });
+  const th = sp.theme || {};
+  document.documentElement.style.setProperty('--brand', th.brand || plat.bg);
+  document.documentElement.style.setProperty('--brandSolid', th.brand || plat.solid);
+  const $ = id => document.getElementById(id);
+  const root = $('lt'), badge = $('badge'), pill = $('pill'), label = $('label'), typed = $('typed'), caret = $('caret'), ring = $('ring');
+  badge.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 48 48" id="glyph">${plat.svg}</svg>`);
+  const glyph = $('glyph');
+  const rawSpec = mg.spec();
+  const handle = String(rawSpec.handle || rawSpec.name || '@yourhandle');
+  label.textContent = rawSpec.title != null ? rawSpec.title : `Follow on ${plat.name}`;
+  let cta = null, shine = null;
+  if (sp.cta) {
+    cta = document.createElement('div'); cta.className = 'cta'; cta.textContent = sp.cta;
+    shine = document.createElement('div'); shine.className = 'shine'; cta.appendChild(shine);
+    root.appendChild(cta);
+  }
+  // reserve the full width of the handle so the pill size never changes while typing
+  const ghost = document.createElement('span'); ghost.className = 'ghost'; ghost.textContent = handle;
+  typed.parentNode.appendChild(ghost);
+  LT.place(root);
+  const right = LT.side === 'right';
+  let W0 = 0, A0 = 120, typedW = 0;
+  const layout = () => { typedW = ghost.offsetWidth; typed.parentNode.style.minWidth = (typedW + 10) + 'px'; W0 = root.offsetWidth; };
+
+  const typeStart = sp.lead + 0.38 * LT.inD, perChar = Math.min(0.055, 0.9 / Math.max(handle.length, 1));
+  const typeEnd = typeStart + handle.length * perChar;
+
+  window.MG = {
+    ready: LT.ready.then(() => document.fonts.ready).then(layout),
+    duration: LT.duration,
+    seek(t) {
+      LT.drawBg(t);
+      const I = (a, b, e) => LT.I(t, a, b, e), O = (a, b, e) => LT.O(t, a, b, e);
+      // badge: pop + twist in, twist + shrink out
+      const b = I(0, 0.45, 'outBack'), bo = O(0.6, 1, 'inCubic');
+      badge.style.transform = `scale(${b * (1 - bo)}) rotate(${(1 - b) * -40 + bo * 40}deg)`;
+      badge.style.visibility = b * (1 - bo) > 0.01 ? 'visible' : 'hidden';
+      glyph.style.transform = `scale(${0.6 + 0.4 * I(0.15, 0.6, 'outBack')})`;
+      // landing ripple
+      const rp = I(0.35, 1.1, 'outCubic');
+      ring.style.transform = `scale(${1 + rp * 0.45})`;
+      ring.style.opacity = rp > 0 && rp < 1 ? (1 - rp) * 0.9 : 0;
+      // pill unrolls from behind the badge
+      const open = I(0.2, 0.78, 'outExpo') * (1 - O(0.2, 0.75, 'inOutExpo'));
+      const hidden = Math.max(0, (W0 - A0) * (1 - open));
+      pill.style.clipPath = open > 0.999 ? 'none' : right ? `inset(-80px -80px -80px ${hidden}px)` : `inset(-80px ${hidden}px -80px -80px)`;
+      pill.style.visibility = open > 0.002 ? 'visible' : 'hidden';
+      // label slides up, handle types on with a caret
+      const l = I(0.32, 0.8, 'outCubic'), lo = O(0, 0.35, 'inCubic');
+      label.style.transform = `translateY(${(1 - l) * 16 - lo * 10}px)`;
+      label.style.opacity = l * (1 - lo);
+      const n = Math.max(0, Math.min(handle.length, Math.floor((t - typeStart) / perChar + 1e-6)));
+      typed.textContent = t >= typeStart ? handle.slice(0, n) : '';
+      const ho = O(0.05, 0.4, 'inCubic');
+      typed.parentNode.style.opacity = 1 - ho;
+      typed.parentNode.style.transform = `translateY(${-ho * 10}px)`;
+      const typing = t >= typeStart - 0.05 && t < typeEnd;
+      const after = t - typeEnd;
+      caret.style.opacity = typing ? 1 : after >= 0 && after < 1.6 ? (Math.floor(after / 0.4) % 2 === 0 ? 0 : 1) : 0;
+      // optional call-to-action button pops after the handle finishes
+      if (cta) {
+        const c = mg.prog(t, typeEnd + 0.05, 0.45, 'outBack'), co = O(0, 0.3, 'inCubic');
+        cta.style.transform = `scale(${c * (1 - co)})`;
+        cta.style.opacity = Math.min(1, c * 2) * (1 - co);
+        const s = mg.prog(t, typeEnd + 0.5, 0.7, 'inOutCubic');
+        shine.style.left = (-50 + 170 * s) + '%';
+      }
+    },
+  };
+</script>
+</body>
+</html>

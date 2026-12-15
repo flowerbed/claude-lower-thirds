@@ -1,0 +1,18 @@
+{
+  "template": "bold",
+  "name": "AI Samson",
+  "title": "Exploring what AI can really do",
+  "position": "bottom-left",
+  "font": "Poppins",
+  "theme": {
+    "accent": "#E3E302",
+    "accent2": "#ffffff",
+    "panel": "#0a0a0a",
+    "text": "#0a0a0a",
+    "subtext": "#ffffff"
+  },
+  "in": 1,
+  "hold": 3,
+  "out": 0.8,
+  "background": "night"
+}

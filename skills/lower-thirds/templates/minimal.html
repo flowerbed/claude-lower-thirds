@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg: #000; --accent: #FF8A3D; --text: #ffffff; --subtext: rgba(255,255,255,0.78);
+          --font: Inter, "SF Pro Display", -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: var(--bg); }
+  #lt { z-index: 2; font-family: var(--font); color: var(--text); display: flex; flex-direction: column; align-items: flex-start; }
+  #lt.side-right { align-items: flex-end; text-align: right; }
+  #lt.side-center { align-items: center; text-align: center; }
+  .mask { overflow: hidden; padding: 0 6px; }
+  .top { padding-bottom: 6px; }
+  .bot { padding-top: 12px; }
+  .name { font-size: 68px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.05; white-space: nowrap;
+          text-shadow: 0 2px 24px rgba(0,0,0,0.35); will-change: transform; }
+  .title { font-size: 25px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--subtext);
+           white-space: nowrap; text-shadow: 0 1px 14px rgba(0,0,0,0.45); }
+  .line { height: 4px; border-radius: 4px; background: var(--accent);
+          box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 70%, transparent), 0 1px 6px rgba(0,0,0,0.3); }
+  .title:empty, .bot:has(.title:empty) { display: none; }
+</style>
+<script src="mg.js"></script>
+<script src="lt.js"></script>
+</head>
+<body>
+<div id="lt">
+  <div class="mask top"><div class="name" id="name"></div></div>
+  <div class="line" id="line"></div>
+  <div class="mask bot"><div class="title" id="title"></div></div>
+</div>
+<script>
+  mg.applyTheme({ accent: '#FF8A3D', text: '#ffffff', subtext: 'rgba(255,255,255,0.78)' });
+  const $ = id => document.getElementById(id);
+  const root = $('lt'), nameEl = $('name'), titleEl = $('title'), line = $('line');
+  nameEl.textContent = LT.sp.name || '';
+  titleEl.textContent = LT.sp.title || '';
+  LT.place(root);
+  const far = LT.side === 'right' ? 'left' : LT.side === 'center' ? 'center' : 'right';
+  const near = LT.side === 'right' ? 'right' : LT.side === 'center' ? 'center' : 'left';
+  let lineW = 0;
+  const layout = () => { lineW = Math.max(nameEl.offsetWidth, titleEl.offsetWidth) + 56; line.style.width = lineW + 'px'; };
+
+  window.MG = {
+    ready: LT.ready.then(() => document.fonts.ready).then(layout),
+    duration: LT.duration,
+    seek(t) {
+      LT.drawBg(t);
+      const I = (a, b, e) => LT.I(t, a, b, e), O = (a, b, e) => LT.O(t, a, b, e);
+      // line extends from the anchor side, then retracts toward the far side
+      const lin = I(0, 0.6, 'outExpo'), lout = O(0.35, 1, 'inOutExpo');
+      if (lout > 0) { line.style.transformOrigin = far; line.style.transform = `scaleX(${1 - lout})`; }
+      else { line.style.transformOrigin = near; line.style.transform = `scaleX(${lin})`; }
+      line.style.opacity = Math.min(1, lin * 4) * (1 - O(0.85, 1, 'linear'));
+      // name rises out from behind the line, title drops out from under it
+      const nIn = I(0.22, 0.9, 'outExpo'), nOut = O(0.08, 0.6, 'inCubic');
+      const tIn = I(0.34, 1, 'outExpo'), tOut = O(0, 0.5, 'inCubic');
+      const ny = (1 - nIn) * 110 + nOut * 110, ty = -(1 - tIn) * 120 - tOut * 120;
+      nameEl.style.transform = `translateY(${ny}%) scaleY(${1 + (1 - nIn) * 0.08})`;
+      nameEl.style.opacity = Math.min(1, nIn * 3) * (1 - nOut);
+      titleEl.style.transform = `translateY(${ty}%)`;
+      titleEl.style.opacity = Math.min(1, tIn * 3) * (1 - tOut);
+    },
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "template": "bold",
+  "name": "Sam Carter",
+  "title": "Gear reviews every Friday",
+  "position": "bottom-left",
+  "theme": { "accent": "#FF2D55", "accent2": "#FFD60A", "panel": "#ffffff", "subtext": "#0b0b10" },
+  "in": 1.0, "hold": 3, "out": 0.8,
+  "background": "sunset"
+}

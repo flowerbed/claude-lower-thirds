@@ -1,0 +1,104 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg: #000; --accent: #FF2D55; --accent2: #FFD60A; --panel: #ffffff; --text: #ffffff; --subtext: #0b0b10;
+          --skew: -9deg;
+          --font: Inter, "SF Pro Display", -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: var(--bg); }
+  #lt { z-index: 2; font-family: var(--font); display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+  #lt.side-right { align-items: flex-end; }
+  #lt.side-center { align-items: center; }
+  .row { position: relative; transform: skewX(var(--skew)); }
+  .r2 { margin-left: 34px; margin-top: -2px; }
+  .side-right .r2 { margin-left: 0; margin-right: 34px; }
+  .side-center .r2 { margin-left: 0; }
+  .wipe, .blk { position: absolute; inset: 0; }
+  .wipe { background: var(--accent2); }
+  .r1 .blk { background: var(--accent); box-shadow: 0 14px 40px rgba(0,0,0,0.30); }
+  .r2 .blk { background: var(--panel); box-shadow: 0 12px 30px rgba(0,0,0,0.25); }
+  .r2 .wipe { background: var(--accent); }
+  .txt { position: relative; display: block; white-space: nowrap; }
+  .txt span { display: inline-block; transform: skewX(calc(-1 * var(--skew))); }
+  .r1 .txt { padding: 14px 38px 12px; font-size: 70px; font-weight: 900; letter-spacing: -0.01em; line-height: 1;
+             text-transform: uppercase; color: var(--text); font-style: italic; }
+  .r2 .txt { padding: 12px 30px; font-size: 28px; font-weight: 800; letter-spacing: 0.06em; line-height: 1;
+             text-transform: uppercase; color: var(--subtext); }
+  .clip { position: relative; overflow: hidden; }
+  .r2.empty { display: none; }
+  .tab { position: absolute; top: 0; bottom: 0; width: 14px; background: var(--accent2); left: -24px; }
+  .side-right .tab { left: auto; right: -24px; }
+</style>
+<script src="mg.js"></script>
+<script src="lt.js"></script>
+</head>
+<body>
+<div id="lt">
+  <div class="row r1" id="r1"><div class="tab" id="tab"></div><div class="wipe" id="w1"></div><div class="blk" id="b1"></div>
+    <div class="clip" id="c1"><div class="txt" id="t1"><span id="name"></span></div></div></div>
+  <div class="row r2" id="r2"><div class="wipe" id="w2"></div><div class="blk" id="b2"></div>
+    <div class="clip" id="c2"><div class="txt" id="t2"><span id="title"></span></div></div></div>
+</div>
+<script>
+  const sp = LT.sp;
+  mg.applyTheme({ accent: '#FF2D55', accent2: '#FFD60A', panel: '#ffffff', text: '#ffffff', subtext: '#0b0b10' });
+  if (sp.skew != null) document.documentElement.style.setProperty('--skew', `${-Math.abs(sp.skew)}deg`);
+  const $ = id => document.getElementById(id);
+  $('name').textContent = sp.name || '';
+  $('title').textContent = sp.title || '';
+  if (!sp.title) $('r2').classList.add('empty');
+  const root = $('lt');
+  LT.place(root);
+  const right = LT.side === 'right';
+  // clip-path that reveals p (0..1) of a box from the anchor side; `from` flips which edge leads
+  const reveal = (p, fromFar) => {
+    const h = ((1 - p) * 100).toFixed(3) + '%';
+    const leadRight = right ? fromFar : !fromFar; // true => box grows toward the right
+    return leadRight ? `inset(-2px ${h} -2px 0)` : `inset(-2px 0 -2px ${h})`;
+  };
+
+  window.MG = {
+    ready: LT.ready.then(() => document.fonts.ready),
+    duration: LT.duration,
+    seek(t) {
+      LT.drawBg(t);
+      const I = (a, b, e) => LT.I(t, a, b, e), O = (a, b, e) => LT.O(t, a, b, e);
+      const rows = [
+        { w: $('w1'), b: $('b1'), c: $('c1'), tx: $('t1'), d: 0 },
+        { w: $('w2'), b: $('b2'), c: $('c2'), tx: $('t2'), d: 0.16 },
+      ];
+      rows.forEach((r, i) => {
+        // IN: coloured wipe bar leads, the solid block chases it, then the type punches in
+        const wi = I(r.d, r.d + 0.45, 'inOutExpo'), bi = I(r.d + 0.14, r.d + 0.62, 'inOutExpo');
+        // OUT: same idea, leaving toward the far side (block goes first, wipe colour trails)
+        const bo = O(r.d * 0.6, r.d * 0.6 + 0.55, 'inOutExpo'), wo = O(r.d * 0.6 + 0.12, r.d * 0.6 + 0.7, 'inOutExpo');
+        const vis = (el, p) => { el.style.visibility = p > 0.002 ? 'visible' : 'hidden'; };
+        if (bo > 0 || wo > 0) {
+          vis(r.b, 1 - bo); vis(r.w, 1 - wo); vis(r.c, 1 - bo);
+          r.b.style.clipPath = reveal(1 - bo, true);
+          r.w.style.clipPath = reveal(1 - wo, true);
+          r.c.style.clipPath = reveal(1 - bo, true);
+        } else {
+          vis(r.w, wi); vis(r.b, bi); r.c.style.visibility = 'visible';
+          r.w.style.clipPath = reveal(wi, false);
+          r.b.style.clipPath = reveal(bi, false);
+          r.c.style.clipPath = 'none';
+        }
+        const ti = I(r.d + 0.3, r.d + 0.84, 'outBack');
+        const dir = right ? 1 : -1;
+        r.tx.style.transform = `translateX(${dir * (1 - ti) * 140}px)`;
+        r.tx.style.opacity = Math.min(1, I(r.d + 0.3, r.d + 0.5, 'linear'));
+      });
+      // little accent tab snaps in last and leaves first
+      const tb = I(0.55, 0.85, 'outBack'), tbo = O(0, 0.3, 'inCubic');
+      $('tab').style.transform = `scaleY(${tb * (1 - tbo)})`;
+      $('tab').style.visibility = tb * (1 - tbo) > 0.01 ? 'visible' : 'hidden';
+      // whole graphic gets a tiny punch-in on landing
+      const punch = I(0.35, 1, 'outCubic');
+      $('r1').style.scale = 1 + 0.04 * Math.sin(punch * Math.PI) ;
+    },
+  };
+</script>
+</body>
+</html>

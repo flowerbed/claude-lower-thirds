@@ -1,0 +1,10 @@
+{
+  "template": "glass",
+  "name": "Live from Lisbon",
+  "title": "Design Summit 2026, Main Stage",
+  "avatar": false,
+  "position": "bottom-center",
+  "theme": { "accent": "#FFB86B", "accent2": "#FF6B9A" },
+  "in": 1.0, "hold": 2.5, "out": 0.8,
+  "background": "sunset"
+}

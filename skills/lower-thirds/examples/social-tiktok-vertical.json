@@ -1,0 +1,13 @@
+{
+  "template": "social",
+  "platform": "tiktok",
+  "handle": "@northlight",
+  "title": "Part 2 on my page",
+  "cta": "Follow",
+  "position": "bottom-left",
+  "width": 1080, "height": 1920,
+  "margin": { "x": 60, "y": 360 },
+  "scale": 0.9,
+  "in": 1.1, "hold": 3, "out": 0.8,
+  "background": "night"
+}

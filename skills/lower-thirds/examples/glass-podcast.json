@@ -1,0 +1,10 @@
+{
+  "template": "glass",
+  "name": "Jordan Lee",
+  "title": "Host, The Long Signal Podcast",
+  "image": "assets/avatar.svg",
+  "position": "bottom-left",
+  "theme": { "accent": "#7CF2D2", "accent2": "#6E8BFF" },
+  "in": 1.1, "hold": 3, "out": 0.8,
+  "background": "night"
+}

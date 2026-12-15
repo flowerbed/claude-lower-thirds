@@ -1,0 +1,10 @@
+{
+  "template": "bold",
+  "name": "Top 5 Mistakes",
+  "title": "Number 3 will surprise you",
+  "position": "bottom-right",
+  "skew": 0,
+  "theme": { "accent": "#111114", "accent2": "#3DDC97", "panel": "#3DDC97", "text": "#ffffff", "subtext": "#08130e" },
+  "in": 1.0, "hold": 2.5, "out": 0.8,
+  "background": "studio"
+}
